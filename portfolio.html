@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI&ML Student Dashboard | Yugandhar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg: #050a18;
+            --card-bg: #10192d;
+            --text: #e2e8f0;
+            --accent: #7c3aed;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1e293b 0%, #050a18 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+            width: 350px;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 350px;
+            background: #0d1425;
+            padding: 30px;
+            border-right: 1px solid #1e293b;
+            overflow-y: auto;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* --- MAIN DASHBOARD --- */
+        .dashboard {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #050a18 0%, #10192d 100%);
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: "AI&ML";
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            font-size: 10rem;
+            font-weight: 900;
+            color: rgba(255,255,255,0.02);
+            pointer-events: none;
+        }
+
+        .user-photo {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid var(--primary);
+            object-fit: cover;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+        }
+
+        /* --- FORM ELEMENTS --- */
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #050a18;
+            border: 1px solid #1e293b;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            color: #050a18;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: scale(1.02); opacity: 0.9; }
+
+        .tag {
+            background: rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 5px;
+            font-size: 13px;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .cert-item {
+            background: #0d1425;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="lockScreen">
+        <div class="login-box">
+            <i class="fas fa-robot" style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;"></i>
+            <h2>Student Access</h2>
+            <input type="password" id="pinInput" placeholder="Enter PIN (1234)" style="text-align: center;">
+            <button class="btn" onclick="login()">Unlock Dashboard</button>
+        </div>
+    </div>
+
+    <!-- 2. SIDEBAR EDITOR -->
+    <aside class="sidebar">
+        <h3 style="color: var(--primary);"><i class="fas fa-edit"></i> Profile Editor</h3>
+
+        <label>Full Name</label>
+        <input type="text" id="editName" oninput="update()">
+        
+        <label>Specialization Bio</label>
+        <textarea id="editBio" rows="4" oninput="update()"></textarea>
+
+        <label>Add Skill</label>
+        <input type="text" id="skillInput" placeholder="Press Enter" onkeydown="if(event.key==='Enter') addSkill()">
+
+        <label>Add Certificate</label>
+        <input type="text" id="certInput" placeholder="Course Name" onkeydown="if(event.key==='Enter') addCert()">
+
+        <button class="btn" style="background: #ef4444; color: white; margin-top: 20px;" onclick="logout()">Logout</button>
+    </aside>
+
+    <!-- 3. MAIN DISPLAY -->
+    <main class="dashboard">
+        <div class="profile-card">
+            <div style="display: flex; gap: 40px; align-items: flex-start;">
+                <img id="displayPhoto" src="PRAVEEN.jpeg" class="user-photo">
+                
+                <div style="flex: 1;">
+                    <h1 id="displayName" style="margin: 0; font-size: 2.5rem;">Student Name</h1>
+                    <p style="color: var(--primary); font-weight: bold; letter-spacing: 1px;">
+                        <i class="fas fa-brain"></i> B.Tech - AI & MACHINE LEARNING
+                    </p>
+                    <p id="displayBio" style="line-height: 1.6; color: #94a3b8; max-width: 600px;"></p>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>Technical Skills</h4>
+                        <div id="skillContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #1e293b; margin: 40px 0;">
+
+            <h3><i class="fas fa-certificate" style="color: gold;"></i> Academic Certificates</h3>
+            <div id="certContainer"></div>
+        </div>
+    </main>
+
+    <script>
+        // Default Data
+        let studentData = JSON.parse(localStorage.getItem('aiml_dashboard')) || {
+            name: "P. Yugandhar Praveen",
+            bio: "AI & ML Enthusiast focused on Deep Learning and Computer Vision. Currently building intelligent systems that can perceive and interact with the world.",
+            skills: ["Python", "TensorFlow", "Scikit-Learn", "Data Science"],
+            certs: ["Google AI Professional", "IBM Machine Learning Specialization"],
+            photo: ""
+        };
+
+        // Photo Upload Fix (Converts to Base64 to save in LocalStorage)
+        function handleImage(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                studentData.photo = reader.result;
+                render();
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        }
+
+        function login() {
+            if(document.getElementById('pinInput').value === "1234") {
+                document.getElementById('lockScreen').style.display = 'none';
+                sessionStorage.setItem('isAuth', 'true');
+            } else {
+                alert("Incorrect PIN!");
+            }
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        function update() {
+            studentData.name = document.getElementById('editName').value;
+            studentData.bio = document.getElementById('editBio').value;
+            render();
+        }
+
+        function addSkill() {
+            const val = document.getElementById('skillInput').value;
+            if(val) {
+                studentData.skills.push(val);
+                document.getElementById('skillInput').value = "";
+                render();
+            }
+        }
+
+        function addCert() {
+            const val = document.getElementById('certInput').value;
+            if(val) {
+                studentData.certs.push(val);
+                document.getElementById('certInput').value = "";
+                render();
+            }
+        }
+
+        function removeSkill(i) {
+            studentData.skills.splice(i, 1);
+            render();
+        }
+
+        function render() {
+            localStorage.setItem('aiml_dashboard', JSON.stringify(studentData));
+
+            document.getElementById('displayName').innerText = studentData.name;
+            document.getElementById('displayBio').innerText = studentData.bio;
+            if(studentData.photo) document.getElementById('displayPhoto').src = studentData.photo;
+
+            // Skills render
+            document.getElementById('skillContainer').innerHTML = studentData.skills.map((s, i) => 
+                `<span class="tag">${s} <i class="fas fa-times" style="cursor:pointer; margin-left:5px;" onclick="removeSkill(${i})"></i></span>`
+            ).join('');
+
+            // Certs render
+            document.getElementById('certContainer').innerHTML = studentData.certs.map(c => 
+                `<div class="cert-item"><i class="fas fa-award"></i> <span>${c}</span></div>`
+            ).join('');
+        }
+
+        window.onload = () => {
+            if(sessionStorage.getItem('isAuth') === 'true') document.getElementById('lockScreen').style.display = 'none';
+            document.getElementById('editName').value = studentData.name;
+            document.getElementById('editBio').value = studentData.bio;
+            render();
+        };
+    </script>
+</body>
+</html>
